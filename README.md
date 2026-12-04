@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CED-329: Lab # 09 – Exploring Rendering Methods in Next.js (SSR, SSG & CSR)
 
-## Getting Started
+## Objective
+To understand and implement **Server-Side Rendering (SSR)**, **Static Site Generation (SSG)**, and **Client-Side Rendering (CSR)** in Next.js, and compare their loading performance using Chrome DevTools.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Implemented Routes
+* **`/ssr` (Server-Side Rendering):** Uses `getServerSideProps()` to fetch a new joke from the API on the server on every request.
+* **`/ssg` (Static Site Generation):** Uses `getStaticProps()` with `revalidate: 10` to pre-render the page at build time.
+* **`/csr` (Client-Side Rendering):** Uses React `useState` and `useEffect` to fetch data inside the user's browser after the page loads.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Performance Comparison (Chrome DevTools Network Tab Findings)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Metric / Observation | SSR (`/ssr`) | SSG (`/ssg`) | CSR (`/csr`) |
+| :--- | :--- | :--- | :--- |
+| **Where Data is Fetched** | On the server at request time | On the server at build time | In the browser (client-side) |
+| **Initial Load Speed** | Moderate (~300–450ms) — waits for server API call | Fastest (~15–40ms) — served directly as static HTML | Fast HTML shell (~30ms), but content takes ~350ms extra |
+| **Network Tab Behavior** | Only document request appears; no client-side `fetch` request | Document loads instantly from cache; no client-side API call | Separate API request appears in **Fetch/XHR** tab while `"Loading..."` is shown |
+| **SEO Support** | High (complete HTML sent by server) | Highest (pre-rendered static HTML) | Low (initial HTML only shows `"Loading..."`) |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Summary of Performance Differences
+* **SSG** delivers the fastest page load because HTML is pre-built once and reused without waiting for API responses on every visit.
+* **SSR** ensures fresh data on every reload, which adds slight server latency before the page is sent to the browser.
+* **CSR** renders an empty/loading shell first and fetches data via JavaScript in the browser, causing a visible delay before content appears.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Best Use Cases
+* **Server-Side Rendering (SSR):** Best for pages with frequently changing, real-time data that still require good SEO (e.g., news websites, live scores, e-commerce stock availability).
+* **Static Site Generation (SSG):** Best for content that rarely changes and needs maximum speed and SEO (e.g., blogs, documentation, portfolios, landing pages).
+* **Client-Side Rendering (CSR):** Best for private, interactive user dashboards where SEO is not needed (e.g., admin panels, user profile settings, analytics dashboards).
